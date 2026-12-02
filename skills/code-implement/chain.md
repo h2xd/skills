@@ -4,11 +4,17 @@ Run each skill in order, without asking between them:
 
 1. `h2xd:git-pr-body` for ticket `#<n>`. It pushes and opens the PR.
 2. `h2xd:review-pr` on that PR. It posts the review.
-3. `h2xd:review-fix` when the review left threads. It pushes the fixes.
+3. `h2xd:review-fix` only when the review left threads. With no thread, skip
+   to the end: the review approved.
 4. `h2xd:review-pr` once more when step 3 pushed.
 5. `h2xd:review-fix` once more when the second review left threads.
-6. `h2xd:review-gate` on the PR after the last fix. It approves, or lists
-   the threads that stay open. Then stop.
+6. `h2xd:review-gate` only when a thread is still open, or review-fix
+   declined one, after the last fix. It approves, or lists the threads that
+   stay open. When every thread is resolved, skip it. Then stop.
+
+To find the open threads, run `node scripts/review.ts threads <pr>`. It
+prints `No unresolved items.` when no thread is open. A declined thread stays
+unresolved, so it counts as open.
 
 With the argument `pr-only`, run step 1 only and stop. `h2xd:nitro` passes it,
 so it can run the review steps itself. The chain above stays the default.

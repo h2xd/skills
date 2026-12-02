@@ -49,6 +49,20 @@ A tracker can report one value for a pending check and for a failing check.
 When the tracker's CLI lists the checks, such as `gh pr checks`, use it to
 tell them apart. A failing check is `cannot merge`.
 
+When you wait for the checks, cap the wait at about 15 minutes. A watch such
+as `gh pr checks --watch` can hang after the run passed, while the tracker
+still shows a job as running. Give it a time limit, such as the timeout of
+the shell tool, or `timeout 900` where that command exists. When the limit
+ends it, read the state once more:
+
+```sh
+gh pr view <n> --json mergeStateStatus
+gh pr checks <n> --json name,bucket
+```
+
+`CLEAN` with no check in the `fail` or `cancel` bucket is `can merge`. Any
+other value keeps its row in the table above.
+
 ## The counts
 
 🔴 blocks the merge and 🟡 does not. `<x>` is the number of 🔴 lines in the

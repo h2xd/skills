@@ -108,7 +108,8 @@ node scripts/review.ts options --validate $WORK/review.json --local-path $WORK
 ```
 
 Done when the merge printed `wrote`, `options --validate` prints `ok`, and
-the extra worktree is gone, per [`reviewers.md`](reviewers.md).
+the extra worktree is gone or the summary names the command that removes it,
+per [`reviewers.md`](reviewers.md).
 
 ### 5. Post
 
@@ -132,7 +133,9 @@ one line per finding, worst first. The `wrote` line has the counts:
 ⚪ <n> optional comments, <n> merged, <n> dropped, <n> moved out of the diff
 ```
 
-Name a worktree you created. `git worktree remove <path>` cleans it up.
+Name a worktree you created. `git worktree remove <path>` cleans it up when
+it is clean. Give the user that exact command. Never add a force flag
+yourself.
 
 Done when every 🔴 and 🟡 finding has its line.
 
