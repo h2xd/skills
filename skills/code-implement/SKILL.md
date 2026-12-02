@@ -15,6 +15,10 @@ It makes no new decisions. You orchestrate. Build workers on a fast model write
 the code, and reviewers on the strongest model check it. Hand-offs go through
 files in your scratchpad, called `$WORK` below. An unclear ticket stops it.
 
+You route files and run scripts, so you can run on a fast model, such as
+Sonnet. Reviewer A on a critical diff and the gate voter keep the strongest
+model: their skills start them on it.
+
 A **build worker** builds one **criteria group**: criteria that share files
 or need each other. Groups run at once, each in its own worktree.
 
@@ -126,7 +130,8 @@ reason.
 ### 6. Open, review, fix and gate
 
 Never skip this chain. Follow [`chain.md`](chain.md). It runs the PR body,
-the review, the fixes and the gate in order, without asking between them. With
+the review, the fixes and the gate in order, without asking between them. The
+fix and the gate run only when threads need them. With
 the argument `pr-only`, it ends after the PR opens.
 
 Done when no step is left whose condition is true, or the chain stopped early
