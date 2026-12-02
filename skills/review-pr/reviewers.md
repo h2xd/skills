@@ -23,10 +23,26 @@ The command runs the `worktreeSetup` commands in the new worktree, so the
 tests find their packages. It links the `worktreeLinks` files too.
 
 Reviewer D's prompt gets `$WORK/worktree-d` in place of `$WORKTREE`. After
-step 4 has merged the findings, remove it:
+step 4 has merged the findings, remove it without force. First check that it
+is clean:
 
 ```sh
-git -C $WORKTREE worktree remove --force $WORK/worktree-d
+git -C $WORK/worktree-d status --porcelain
+```
+
+When the check prints nothing, remove it and prune the list:
+
+```sh
+git -C $WORKTREE worktree remove $WORK/worktree-d
+git -C $WORKTREE worktree prune
+```
+
+When the check prints lines, or the remove fails, do not add a force flag. A
+guard hook can block it, and the files can be the user's. Leave the worktree
+and put this line in the summary, with the real path:
+
+```
+⚪ worktree left: run git worktree remove --force <path>
 ```
 
 ## A missing findings file
