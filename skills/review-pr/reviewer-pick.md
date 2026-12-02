@@ -20,12 +20,15 @@ The limits come from `review` in `agents.config.json`.
 | Size | When | Reviewers |
 |---|---|---|
 | critical | A one-way door, or a path under `review.criticalPaths` | A, B, C, D, E |
+| tests or config only | Every file is a test, or every file is config or a lock file | A alone, at any size, without a question |
 | small | Fewer than 10 files and fewer than 500 lines | A and C. A docs-only change gets B and C |
 | middle | Fewer than 20 files and fewer than 1000 lines | A and C, plus D for code, B for docs, E for config |
 | large | Anything bigger | A, B, C, D, E, after a question |
 
 A `SKILL.md`, an agent file or `CLAUDE.md` counts as code. D is left out when
-`mutation.enabled` is `false`.
+`mutation.enabled` is `false`, and when the diff changes no code: with no
+production code, D has nothing to mutate. A mix of tests and config is no
+"only" diff and gets the row of its size.
 
 ## Raise it to critical
 

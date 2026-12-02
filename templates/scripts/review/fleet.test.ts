@@ -104,12 +104,92 @@ describe("pickFleet", () => {
     expect(fleet.ask).toBe(false)
   })
 
-  test("a middle test-only change skips D", () => {
-    const tests = files(12, 10).map((change) => ({
+  test("a test-only change gets A alone, at any size, without asking", () => {
+    for (const count of [3, 12, 25]) {
+      const tests = files(count, 10).map((change) => ({
+        ...change,
+        path: change.path.replace(".ts", ".test.ts"),
+      }))
+      const fleet = pickFleet(tests, SETTINGS, false)
+      expect(fleet.reviewers).toEqual(["A"])
+      expect(fleet.ask).toBe(false)
+      expect(fleet.reasons).toEqual(["only test files: A alone checks correctness"])
+    }
+  })
+
+  test("a test-only change keeps the size of its counts", () => {
+    const tests = files(25, 10).map((change) => ({
       ...change,
       path: change.path.replace(".ts", ".test.ts"),
     }))
-    expect(pickFleet(tests, SETTINGS, false).reviewers).toEqual(["A", "C"])
+    const fleet = pickFleet(tests, SETTINGS, false)
+    expect([fleet.size, fleet.effort]).toEqual(["large", "high"])
+  })
+
+  test("a config-only change gets A alone", () => {
+    const changes = [
+      { path: "package.json", from: null, lines: 4, hash: null },
+      { path: ".github/workflows/ci.yml", from: null, lines: 6, hash: null },
+    ]
+    const fleet = pickFleet(changes, SETTINGS, false)
+    expect(fleet.reviewers).toEqual(["A"])
+    expect(fleet.reasons).toEqual([
+      "only config and dependencies: A alone checks correctness",
+    ])
+  })
+
+  test("a change of lock files only gets A alone", () => {
+    const changes = [
+      { path: "package-lock.json", from: null, lines: 900, hash: null },
+    ]
+    expect(pickFleet(changes, SETTINGS, false).reviewers).toEqual(["A"])
+  })
+
+  test("tests with one code file keep the normal pick", () => {
+    const changes = [
+      { path: "src/a.test.ts", from: null, lines: 10, hash: null },
+      { path: "src/a.ts", from: null, lines: 10, hash: null },
+    ]
+    expect(pickFleet(changes, SETTINGS, false).reviewers).toEqual(["A", "C"])
+  })
+
+  test("tests and config together keep the normal pick without D", () => {
+    const changes = [
+      ...files(11, 10).map((change) => ({
+        ...change,
+        path: change.path.replace(".ts", ".test.ts"),
+      })),
+      { path: "package.json", from: null, lines: 4, hash: null },
+    ]
+    expect(pickFleet(changes, SETTINGS, false).reviewers).toEqual([
+      "A",
+      "C",
+      "E",
+    ])
+  })
+
+  test("a critical test-only change keeps every reviewer but D", () => {
+    const changes = [
+      { path: "migrations/001.test.sql", from: null, lines: 3, hash: null },
+    ]
+    const fleet = pickFleet(changes, SETTINGS, false)
+    expect(fleet.size).toBe("critical")
+    expect(fleet.reviewers).toEqual(["A", "B", "C", "E"])
+  })
+
+  test("a large change with no production code drops D", () => {
+    const changes = Array.from({ length: 20 }, (_, i) => ({
+      path: `docs/p${i}.md`,
+      from: null,
+      lines: 10,
+      hash: null,
+    }))
+    expect(pickFleet(changes, SETTINGS, false).reviewers).toEqual([
+      "A",
+      "B",
+      "C",
+      "E",
+    ])
   })
 
   test("20 files is large and asks first", () => {

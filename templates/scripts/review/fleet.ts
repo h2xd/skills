@@ -1,7 +1,8 @@
 /**
  * Picks the review-pr reviewers from the diff size and the kind of files it
  * touches, so a small change starts two agents and only a critical or large
- * one starts all five.
+ * one starts all five. A diff of only tests, or only config and lock files,
+ * gets Reviewer A alone: the other lenses found almost nothing there.
  */
 
 export type FileChange = {
@@ -155,9 +156,16 @@ export function pickFleet(
       change.from === null ? change.path : `${change.from} => ${change.path}`,
     )
   const withMutation = (reviewers: string[]) =>
-    settings.mutationEnabled
+    settings.mutationEnabled && kinds.has("code")
       ? reviewers
       : reviewers.filter((reviewer) => reviewer !== "D")
+  const sizeByCount: Size =
+    files < settings.small.files && lines < settings.small.lines
+      ? "small"
+      : files < settings.middle.files && lines < settings.middle.lines
+        ? "middle"
+        : "large"
+  const onlyKind = kinds.size === 1 ? [...kinds][0] : null
   const fleet = (
     size: Size,
     reviewers: string[],
@@ -177,7 +185,15 @@ export function pickFleet(
     for (const path of critical) reasons.push(`${path} is a critical path`)
     return fleet("critical", ["A", "B", "C", "D", "E"], reasons)
   }
-  if (files < settings.small.files && lines < settings.small.lines) {
+  if (files === 0 || onlyKind === "tests" || onlyKind === "config") {
+    const what =
+      onlyKind === "tests" ? "only test files" : "only config and dependencies"
+    return {
+      ...fleet(sizeByCount, ["A"], [`${what}: A alone checks correctness`]),
+      ask: false,
+    }
+  }
+  if (sizeByCount === "small") {
     const docsOnly = kinds.size === 1 && kinds.has("docs")
     return fleet("small", [docsOnly ? "B" : "A", "C"], [
       docsOnly
@@ -185,7 +201,7 @@ export function pickFleet(
         : "small change: A checks correctness",
     ])
   }
-  if (files < settings.middle.files && lines < settings.middle.lines) {
+  if (sizeByCount === "middle") {
     const reviewers = ["A", "C"]
     const reasons = ["middle change: A checks correctness"]
     if (kinds.has("code")) {
