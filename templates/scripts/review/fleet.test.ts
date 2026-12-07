@@ -126,16 +126,50 @@ describe("pickFleet", () => {
     expect([fleet.size, fleet.effort]).toEqual(["large", "high"])
   })
 
-  test("a config-only change gets A alone", () => {
+  test("a config-only change gets A and E", () => {
     const changes = [
       { path: "package.json", from: null, lines: 4, hash: null },
       { path: ".github/workflows/ci.yml", from: null, lines: 6, hash: null },
     ]
     const fleet = pickFleet(changes, SETTINGS, false)
-    expect(fleet.reviewers).toEqual(["A"])
+    expect(fleet.reviewers).toEqual(["A", "E"])
     expect(fleet.reasons).toEqual([
-      "only config and dependencies: A alone checks correctness",
+      "only config and dependencies: A checks correctness, E checks what it breaks",
     ])
+  })
+
+  test("a config-only change keeps the size of its counts without asking", () => {
+    const changes = Array.from({ length: 25 }, (_, i) => ({
+      path: `deploy/c${i}.yml`,
+      from: null,
+      lines: 10,
+      hash: null,
+    }))
+    const fleet = pickFleet(changes, SETTINGS, false)
+    expect([fleet.size, fleet.effort, fleet.ask]).toEqual(["large", "high", false])
+    expect(fleet.reviewers).toEqual(["A", "E"])
+  })
+
+  test("a hook script under .githooks gets A and E", () => {
+    const changes = [
+      { path: ".githooks/commit-msg", from: null, lines: 5, hash: null },
+    ]
+    expect(pickFleet(changes, SETTINGS, false).reviewers).toEqual(["A", "E"])
+  })
+
+  test("an empty diff names lock or generated files", () => {
+    const fleet = pickFleet([], SETTINGS, false)
+    expect(fleet.reasons).toEqual([
+      "only lock or generated files: A alone checks correctness",
+    ])
+  })
+
+  test("exactly the middle line limit is large", () => {
+    const changes = [
+      ...files(11, 90),
+      { path: "src/last.ts", from: null, lines: 10, hash: null },
+    ]
+    expect(pickFleet(changes, SETTINGS, false).size).toBe("large")
   })
 
   test("a change of lock files only gets A alone", () => {

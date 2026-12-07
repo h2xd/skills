@@ -5,10 +5,6 @@ The orchestrator of `h2xd:code-implement` started you. Other build workers can
 run at the same time, each in its own worktree. You cannot ask the user, so a
 gap stops the criterion, not the ticket.
 
-The files this brief names are the context you need. Do not read the repo's
-full agent instructions file, such as `CLAUDE.md`, unless this brief or a
-file it names points to a section of it. Then read only that section.
-
 ## Inputs
 
 - `$WORK/ticket.md`: the ticket number, the numbered acceptance criteria, and

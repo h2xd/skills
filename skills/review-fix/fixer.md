@@ -6,10 +6,6 @@ With a split review, its plan is its `plan-<id>.md`, which holds only the
 rows of its group. It writes `changes-<id>.md` and a patch, and leaves the
 changes uncommitted.
 
-The files this brief names are the context you need. Do not read the repo's
-full agent instructions file, such as `CLAUDE.md`, unless this brief or a
-file it names points to a section of it. Then read only that section.
-
 ## Steps
 
 1. Apply every **fix** item in the order of `plan.md`.
@@ -25,8 +21,7 @@ file it names points to a section of it. Then read only that section.
    - Leave **decline** items untouched.
    - A plan from `h2xd:review-gate` holds only fix rows. Each row's change
      is the arbiters' majority reason. Apply it as written.
-2. Follow `../code-quality/SKILL.md`, and each section of the agent
-   instructions file that a plan row names.
+2. Follow the agent instructions file and `../code-quality/SKILL.md`.
    - Write no comment that explains the code. Rename or restructure instead.
    - When a fix changes what a page says about the file, update the page in the
      same change. Find the pages with
@@ -58,8 +53,7 @@ file it names points to a section of it. Then read only that section.
    sh scripts/prove-tests.sh --root $WORKTREE --mutants $WORK/mutants --only <item id> --test "<testCommand>" --check "<checkCommand>" --setup "<setupCommand>" --timeout-factor <timeoutFactor>
    ```
 
-4. Run the lint, typecheck and test commands. Read them from the section of
-   the agent instructions file that names them, and only from that section.
+4. Run the lint, typecheck and test commands the agent instructions file names.
    Run `node scripts/lint-docs.ts` too.
    - Use `--cwd` or an absolute path, never `cd &&`.
    - Fix what your changes broke.

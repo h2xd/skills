@@ -39,10 +39,11 @@ git -C $WORKTREE worktree prune
 
 When the check prints lines, or the remove fails, do not add a force flag. A
 guard hook can block it, and the files can be the user's. Leave the worktree
-and put this line in the summary, with the real path:
+and put this line in the summary, with the real path and what the check
+printed:
 
 ```
-⚪ worktree left: run git worktree remove --force <path>
+⚪ worktree left: <path>, <status lines>; check them, then run git worktree remove <path>
 ```
 
 ## A missing findings file
