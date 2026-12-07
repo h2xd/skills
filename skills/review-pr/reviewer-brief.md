@@ -2,10 +2,6 @@
 
 Every reviewer gets this file's path in its prompt and follows it.
 
-The files this brief names are the context you need. Do not read the repo's
-full agent instructions file, such as `CLAUDE.md`, unless this brief or a
-file it names points to a section of it. Then read only that section.
-
 ## Your job
 
 You only analyze. Posting to GitHub is someone else's job. When the skill you

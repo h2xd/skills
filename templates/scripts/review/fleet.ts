@@ -1,10 +1,3 @@
-/**
- * Picks the review-pr reviewers from the diff size and the kind of files it
- * touches, so a small change starts two agents and only a critical or large
- * one starts all five. A diff of only tests, or only config and lock files,
- * gets Reviewer A alone: the other lenses found almost nothing there.
- */
-
 export type FileChange = {
   path: string
   from: string | null
@@ -185,11 +178,20 @@ export function pickFleet(
     for (const path of critical) reasons.push(`${path} is a critical path`)
     return fleet("critical", ["A", "B", "C", "D", "E"], reasons)
   }
-  if (files === 0 || onlyKind === "tests" || onlyKind === "config") {
-    const what =
-      onlyKind === "tests" ? "only test files" : "only config and dependencies"
+  if (files === 0 || onlyKind === "tests") {
+    const what = files === 0 ? "only lock or generated files" : "only test files"
     return {
       ...fleet(sizeByCount, ["A"], [`${what}: A alone checks correctness`]),
+      ask: false,
+    }
+  }
+  if (onlyKind === "config") {
+    return {
+      ...fleet(
+        sizeByCount,
+        ["A", "E"],
+        ["only config and dependencies: A checks correctness, E checks what it breaks"],
+      ),
       ask: false,
     }
   }
