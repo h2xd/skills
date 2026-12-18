@@ -8,9 +8,17 @@
 #
 #   block-dangerous-git.sh                block every push
 #   block-dangerous-git.sh --allow-push   allow plain pushes, block force pushes
+#   ... --allow-branch-force              also allow `git push --force-with-lease origin <branch>`
+#                                         to a named branch that is not main, master or HEAD
 
 allow_push=0
-[ "$1" = "--allow-push" ] && allow_push=1
+allow_branch_force=0
+for flag in "$@"; do
+  case $flag in
+    --allow-push) allow_push=1 ;;
+    --allow-branch-force) allow_branch_force=1 ;;
+  esac
+done
 
 input=$(cat)
 command=""
@@ -24,6 +32,25 @@ fi
 if [ -z "$command" ]; then
   # Not the expected shape: check the whole payload, newlines and tabs as spaces.
   command=$(printf '%s' "$input" | sed 's/\\[nt]/ /g')
+fi
+
+# With --allow-branch-force, drop each part of the command that is exactly a lease push to a
+# named branch. The checks below then see only the rest, so any other force push still blocks.
+lease_push() {
+  printf '%s\n' "$1" | grep -Eqx 'git[[:space:]]+push([[:space:]]+-u)?[[:space:]]+--force-with-lease([[:space:]]+--force-if-includes)?([[:space:]]+-u)?[[:space:]]+origin[[:space:]]+[[:alnum:]._][[:alnum:]._/-]*' || return 1
+  case $(printf '%s' "$1" | sed -E 's/.*[[:space:]]//') in
+    main | master | HEAD | refs/heads/*) return 1 ;;
+  esac
+}
+if [ "$allow_branch_force" = 1 ]; then
+  # Only cat, sed and grep may be on PATH. A failed split keeps the whole command.
+  parts=$(printf '%s\n' "$command" | sed 's/[;&|]/\
+/g') || parts=$command
+  rest=$(printf '%s\n' "$parts" | while IFS= read -r part; do
+    trimmed=$(printf '%s' "$part" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
+    lease_push "$trimmed" || printf '%s\n' "$part"
+  done)
+  [ -n "$parts" ] && command=$rest
 fi
 
 # `git`, then any global options (-C <dir>, -c <key=value>, --no-pager ...), then the subcommand.

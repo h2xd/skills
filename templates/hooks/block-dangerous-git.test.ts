@@ -64,5 +64,41 @@ for (const [mode, modePath] of [["with jq on PATH", process.env.PATH ?? ""], ["w
       expect(verdict("git push --force", "--allow-push")).toBe(2)
       expect(verdict("git push origin +main", "--allow-push")).toBe(2)
     })
+
+    test("allows --force-with-lease to a named branch with --allow-branch-force", () => {
+      for (const command of [
+        "git push --force-with-lease origin cat-nap",
+        "git push --force-with-lease --force-if-includes origin h2xd/cat-nap",
+        "git push -u --force-with-lease origin cat-nap",
+        "git fetch origin main && git rebase origin/main && git push --force-with-lease origin cat-nap",
+      ]) {
+        expect(`${command}: ${verdict(command, "--allow-push", "--allow-branch-force")}`).toBe(`${command}: 0`)
+      }
+    })
+
+    test("still blocks main, a bare force and the other force forms with --allow-branch-force", () => {
+      for (const command of [
+        "git push --force-with-lease origin main",
+        "git push --force-with-lease origin master",
+        "git push --force-with-lease origin HEAD",
+        "git push --force-with-lease origin refs/heads/main",
+        "git push --force-with-lease origin cat-nap:main",
+        "git push --force-with-lease",
+        "git push --force-with-lease origin",
+        "git push --force origin cat-nap",
+        "git push -f origin cat-nap",
+        "git push origin +cat-nap",
+        "git push --force-with-lease=cat-nap origin cat-nap",
+        "git push --force-with-lease origin cat-nap main",
+        "git push --force-with-lease origin cat-nap; git push --force origin main",
+        "git push --delete origin cat-nap",
+      ]) {
+        expect(`${command}: ${verdict(command, "--allow-push", "--allow-branch-force")}`).toBe(`${command}: 2`)
+      }
+    })
+
+    test("blocks --force-with-lease to a branch without --allow-branch-force", () => {
+      expect(verdict("git push --force-with-lease origin cat-nap", "--allow-push")).toBe(2)
+    })
   })
 }

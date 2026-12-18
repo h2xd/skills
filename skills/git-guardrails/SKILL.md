@@ -18,7 +18,8 @@ can refuse the command, and the agent then asks the user instead.
 | Command | Blocked |
 | --- | --- |
 | `git push` | always, unless installed with `--allow-push` |
-| `git push --force`, `-f`, `--force-with-lease`, `--force-if-includes`, `+<ref>`, `--delete`, `--mirror` | always |
+| `git push --force-with-lease origin <branch>`, with an optional `--force-if-includes` or `-u` | always, unless installed with `--allow-branch-force` and the branch is not `main`, `master`, `HEAD` or `refs/heads/…` |
+| `git push --force`, `-f`, `--force-with-lease` in any other form, `--force-if-includes`, `+<ref>`, `--delete`, `--mirror` | always |
 | `git reset --hard` | always |
 | `git clean -f`, `-fd`, `-xdf`, `--force` | always |
 | `git branch -D`, `--delete --force` | always |
@@ -98,7 +99,9 @@ Merge this into the settings file. For every project, use
 }
 ```
 
-Append ` --allow-push` to the command when the user chose it. When the file
+Append ` --allow-push` to the command when the user chose it. Append
+` --allow-branch-force` too when the user wants agents to rebase a pushed
+branch. The server must still protect `main` against a force push. When the file
 exists, add the entry to `hooks.PreToolUse` and keep every other key.
 
 Done when `jq . <settings file>` exits 0 and the file holds the entry once.
